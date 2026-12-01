@@ -36,10 +36,10 @@ The console reads the fingerprint from
 `/var/state/gxwi/certificate.sha256`. The browser installer deliberately
 does not present that value as a source of trust.
 
-A fresh installation attempts to copy the medium's GXWI key and certificate
-to the installed system. Failure to copy them does not fail installation.
-Verify the certificate actually presented after restart; installation
-success does not establish that the certificate stayed the same.
+An installed system makes its own GXWI key and certificate when it first
+starts; the medium's are never copied to it. After the restart, the browser
+warns about the new certificate. Check its fingerprint against the one the
+installed machine's console shows before you continue.
 
 Direct development listeners created with `--listen` serve HTTP without
 GXWI's TLS termination. Use those listeners only with synthetic credentials

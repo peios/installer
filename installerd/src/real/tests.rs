@@ -170,66 +170,6 @@ fn settling_a_target_with_no_policy_directory_succeeds() {
     std::fs::remove_dir_all(&dir).ok();
 }
 
-/// The key arrives where gxwid looks for it, with the certificate and
-/// its fingerprint; a medium with none leaves the target without one.
-#[test]
-fn gxwis_key_is_carried_into_the_target() {
-    let dir = std::env::temp_dir().join(format!("peios-gxwi-key-{}", std::process::id()));
-    std::fs::remove_dir_all(&dir).ok();
-    let medium = dir.join("medium/gxwi");
-    std::fs::create_dir_all(&medium).unwrap();
-    std::fs::create_dir_all(dir.join("root")).unwrap();
-    for (name, text) in [
-        ("key.pem", "key"),
-        ("certificate.pem", "cert"),
-        ("certificate.sha256", "AB:CD\n"),
-    ] {
-        std::fs::write(medium.join(name), text).unwrap();
-    }
-    struct Quiet;
-    impl Progress for Quiet {
-        fn phase(&self, _: &str, _: u8) {}
-        fn log(&self, _: String) {}
-    }
-    let real = Real {
-        medium: PathBuf::from("/nonexistent"),
-        work: dir.clone(),
-        force: false,
-    };
-
-    // Peios's cp -a refuses to copy what it cannot carry a descriptor
-    // for, which is everything on a host without KACS, where the
-    // packaging gate runs. There the copy is not looked at; it is the
-    // same cp -a the system itself is copied with.
-    let probe = dir.join("probe");
-    std::fs::write(&probe, "").unwrap();
-    let carries = std::process::Command::new("cp")
-        .args([
-            "-a",
-            probe.to_string_lossy().as_ref(),
-            dir.join("probed").to_string_lossy().as_ref(),
-        ])
-        .status()
-        .is_ok_and(|status| status.success());
-    real.carry_machine_key(&Quiet, &medium);
-    if carries {
-        let carried = dir.join("root/var/state/gxwi");
-        assert_eq!(
-            std::fs::read_to_string(carried.join("key.pem")).unwrap(),
-            "key"
-        );
-        assert_eq!(
-            std::fs::read_to_string(carried.join("certificate.sha256")).unwrap(),
-            "AB:CD\n"
-        );
-    }
-
-    std::fs::remove_dir_all(dir.join("root/var")).ok();
-    real.carry_machine_key(&Quiet, &dir.join("medium/none"));
-    assert!(!dir.join("root/var/state/gxwi").exists());
-    std::fs::remove_dir_all(&dir).ok();
-}
-
 #[test]
 fn partition_suffix_is_probed_not_assumed() {
     let sd = |p: &str| matches!(p, "/dev/sda1" | "/dev/sda2");
