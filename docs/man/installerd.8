@@ -34,11 +34,8 @@ The browser frontend supports fresh installation; use
 .BR install-tui (1)
 for upgrade and repair.
 .PP
-Installation attempts to copy the medium's GXWI key and certificate from
-.IR /var/state/gxwi .
-A missing key or failed copy does not fail installation.
-Verify the certificate presented by the installed machine before entering
-credentials; successful installation does not prove that it is unchanged.
+Installation copies none of the live session's machine identity: the installed system makes its own GXWI key and certificate, SSH host key and local principal domain when it first starts, so machines installed from one medium never share them.
+A browser that installed the machine warns about the new certificate after the restart; verify it on the installed machine's console before entering credentials.
 Upgrade preserves the installed system's key.
 .PP
 The console's initial page reports the browser address and certificate
@@ -140,7 +137,7 @@ Default MSIP socket.
 Default pristine system image.
 .TP
 .I /var/state/gxwi
-GXWI's key and certificate, carried into an installed system; see
+GXWI's key and certificate on the live medium, which installation never copies; see
 .BR gxwid (1).
 .SH SEE ALSO
 .BR gxwid (1),

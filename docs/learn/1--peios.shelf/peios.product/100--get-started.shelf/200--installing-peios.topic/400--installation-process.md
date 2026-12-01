@@ -53,9 +53,11 @@ queues. Seeds staged only for installation are promoted into the target
 queue; live-session provisioning is not copied as an instruction to repeat
 on every installed boot.
 
-The GXWI key and certificate are carried from the live session. Their
-transfer preserves browser continuity when it succeeds, but installation is
-allowed to continue if that transfer fails.
+The installer carries none of the live session's machine identity. The
+installed system makes its own GXWI key and certificate, SSH host key, and
+local principal domain when it first starts, so no two machines installed
+from one medium share them. A browser that installed the machine therefore
+warns about a new certificate after the restart.
 
 ## Preparing disk boot
 
